@@ -20,6 +20,15 @@ import { calculateTelanganaTariff } from '@/lib/calculations/tariffs'
 import { summariseGrid, type GridSummary } from './grid'
 import { fitCalibration, type Calibration } from '@/lib/solar/calibration'
 import { listDevices } from '@/lib/dal/devices'
+import { getNeuralForecast } from '@/lib/ml/neuralForecastClient'
+import {
+  energyKwh,
+  physicsPoints,
+  scaleNeuralForecast,
+  windowPoints,
+  type ForecastPoint,
+  type NeuralForecastResult,
+} from '@/lib/ml/neuralForecast'
 import type { SolarProfile } from '@/lib/types/user'
 
 export type HourlyPoint = { hour: string; output: number }
@@ -68,6 +77,17 @@ export type DashboardOverview = {
   } | null
   /** Set when the solar size under consideration exceeds the sanctioned connection load. */
   loadCheck: { sanctionedLoadKw: number; capacityKw: number; exceeds: boolean } | null
+  /** Next 24 hours from the current hour: physics model vs the neural forecast service, both scaled to this system. */
+  next24h: {
+    startMs: number
+    physics: ForecastPoint[]
+    physicsKwh: number
+    neural: NeuralForecastResult
+    neuralPoints: ForecastPoint[]
+    neuralKwh: number | null
+    /** The neural model was trained for a south-facing array; other orientations are only approximated. */
+    orientationMismatch: boolean
+  } | null
 }
 
 const IST_OFFSET_MS = 5.5 * 3600 * 1000
@@ -188,6 +208,7 @@ export async function buildDashboardOverview(userId: string): Promise<DashboardO
             exceeds: basis.capacityKw > profile.sanctionedLoadKw,
           }
         : null,
+    next24h: null,
   }
 
   if (!basis) {
@@ -211,9 +232,11 @@ export async function buildDashboardOverview(userId: string): Promise<DashboardO
 
     const windowStart = istDateString(new Date(Date.now() - (CALIBRATION_WINDOW_DAYS + 1) * 24 * 3600 * 1000))
     const yesterday = istDateString(new Date(Date.now() - 24 * 3600 * 1000))
-    const [forecast, archive] = await Promise.all([
-      getHourlyWeather(coords, surface, { forecastDays: 1 }),
+    // Two forecast days so the physics model also covers the next 24 hours from now.
+    const [forecast, archive, neural] = await Promise.all([
+      getHourlyWeather(coords, surface, { forecastDays: 2 }),
       getArchivedHourlyWeather(coords, windowStart, yesterday, surface).catch(() => []),
+      getNeuralForecast(coords),
     ])
 
     // Calibrate on every day that has both a logged reading and observed weather.
@@ -246,6 +269,32 @@ export async function buildDashboardOverview(userId: string): Promise<DashboardO
       modelledKwh: sumEnergyKwh(todays),
       currentKw: current?.kw ?? null,
       loggedKwh: loggedToday,
+    }
+
+    const HOUR_MS = 3600 * 1000
+    const startMs = Math.floor(Date.now() / HOUR_MS) * HOUR_MS
+    const physicsNext = windowPoints(physicsPoints(power), startMs)
+    const neuralNext =
+      neural.status === 'ok'
+        ? windowPoints(
+            scaleNeuralForecast(neural.data, {
+              capacityKw: pv.capacityKw,
+              shadingFactor: pv.shadingFactor,
+              calibrationFactor: k,
+              inverterCapacityKw: pv.inverterCapacityKw,
+              systemAgeYears: pv.systemAgeYears,
+            }),
+            startMs
+          )
+        : []
+    base.next24h = {
+      startMs,
+      physics: physicsNext,
+      physicsKwh: energyKwh(physicsNext),
+      neural,
+      neuralPoints: neuralNext,
+      neuralKwh: neuralNext.length ? energyKwh(neuralNext) : null,
+      orientationMismatch: !!profile?.roofOrientation && profile.roofOrientation !== 'south',
     }
 
     const displayModelled = new Map(

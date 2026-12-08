@@ -33,6 +33,7 @@ Nothing on the dashboard is hard-coded or randomly generated.
 | Figure | Source |
 | --- | --- |
 | Hourly output / today's kWh | Physics PV model (`lib/solar/pvModel.ts`) driven by live plane-of-array irradiance and temperature from [Open-Meteo](https://open-meteo.com) for your city. Labelled "modelled". |
+| Next 24 hours (neural) | Transformer trained on 19 years of hourly Hyderabad PV and weather data, fed the last 72 h of weather and the ECMWF forecast, served by the external Python service at `ML_FORECAST_URL` and scaled to your system like the physics model. Shown next to the physics model; hidden with a notice when the service is not set or unreachable. See `docs/ml-integration.md` §5. |
 | Model calibration | Least-squares fit of the model to every logged day in the last 90 days with matching ERA5 weather (`lib/solar/calibration.ts`); needs 7 days, factor clamped to 0.5–1.3, error shown before and after. |
 | Planner savings | Month-by-month: climate-driven yield for each month, valued against the LT-I slab ladder. |
 | Logged generation, exports, imports | Entered by you (form or CSV) on **History**, or pushed by your inverter/logger to `POST /api/telemetry` → `solar_generation_history`. |
@@ -50,7 +51,7 @@ When data is missing the UI says so (empty states, `—`) instead of substitutin
 ## Setup
 
 ```bash
-cp .env.example .env.local   # Supabase, GEMINI_API_KEY; optional GEMINI_MODEL, SUPABASE_SERVICE_ROLE_KEY
+cp .env.example .env.local   # Supabase, GEMINI_API_KEY; optional GEMINI_MODEL, SUPABASE_SERVICE_ROLE_KEY, ML_FORECAST_URL
 npm install
 npm run dev
 ```
