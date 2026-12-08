@@ -1,14 +1,32 @@
 import { cn } from '@/lib/utils'
 
-/** Wordmark: a single solar module in the accent colour. */
-export function Logo({ className }: { className?: string }) {
+/**
+ * SolarIntel mark: an S drawn as the sun's path — one arc for the morning, one for the afternoon —
+ * with the sun itself at the leading end. Works at 16 px and in one colour.
+ */
+export function LogoMark({ className, tone = 'ink' }: { className?: string; tone?: 'ink' | 'light' }) {
+  const stroke = tone === 'light' ? '#fcfcfa' : '#121713'
   return (
-    <span className={cn('flex items-center gap-2.5', className)}>
-      <svg viewBox="0 0 24 24" className="size-6 text-primary" aria-hidden>
-        <rect x="2" y="2" width="20" height="20" rx="3" fill="currentColor" />
-        <path d="M6 15h12M6 11.5h12M9.5 8v10M14.5 8v10" stroke="var(--primary-foreground)" strokeWidth="1.4" />
-      </svg>
-      <span className="text-[15px] font-semibold tracking-tight">SolarIntel</span>
+    <svg viewBox="0 0 32 32" className={cn('size-8 shrink-0', className)} aria-hidden>
+      <path
+        d="M21.2 9.4A6.1 6.1 0 1 0 16 16a6.1 6.1 0 1 1-5.2 6.6"
+        fill="none"
+        stroke={stroke}
+        strokeWidth="3.3"
+        strokeLinecap="round"
+      />
+      <circle cx="24.4" cy="6.6" r="3.1" fill="#f4c23d" />
+    </svg>
+  )
+}
+
+export function Logo({ className, tone = 'ink' }: { className?: string; tone?: 'ink' | 'light' }) {
+  return (
+    <span className={cn('flex items-center gap-2', className)}>
+      <LogoMark tone={tone} />
+      <span className={cn('text-[18px] font-medium tracking-[-0.03em]', tone === 'light' && 'text-white')}>
+        solar<span className="opacity-55">intel</span>
+      </span>
     </span>
   )
 }

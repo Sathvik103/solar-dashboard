@@ -58,7 +58,7 @@ export default function SolarProfileForm({ existingProfile: p }: { existingProfi
   )
 
   return (
-    <form action={formAction} className="rounded-lg border bg-card">
+    <form action={formAction} className="panel">
       <div className="px-6 pt-6">
         <Section title="Location" description="Used to fetch weather and climate data for your roof.">
           {field('city', 'City', { defaultValue: p?.city || 'Hyderabad', required: true })}

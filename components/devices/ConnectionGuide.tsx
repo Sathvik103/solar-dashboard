@@ -33,7 +33,7 @@ export default function ConnectionGuide({
   const token = tokenPrefix ? `${tokenPrefix}…  (the token you copied)` : 'sdt_…'
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="panel">
       <div role="tablist" aria-label="Connection method" className="flex gap-1 overflow-x-auto border-b px-3">
         {TABS.map((t) => (
           <button

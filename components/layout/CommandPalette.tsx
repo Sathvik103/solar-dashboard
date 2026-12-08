@@ -53,7 +53,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[14vh]" role="dialog" aria-modal="true" aria-label="Command palette">
       <div className="animate-in-up absolute inset-0 bg-foreground/25" onClick={() => onOpenChange(false)} aria-hidden />
-      <div className="animate-in-up relative w-full max-w-[560px] overflow-hidden rounded-lg border bg-popover shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)]">
+      <div className="animate-in-up relative w-full max-w-[560px] overflow-hidden rounded-xl bg-popover shadow-[var(--shadow-float)]">
         <div className="flex items-center gap-2.5 border-b px-4">
           <Search className="size-4 text-muted-foreground" />
           <input

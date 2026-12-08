@@ -65,7 +65,7 @@ export default async function DevicesPage() {
               <Link
                 key={d.id}
                 href={`/devices/${d.id}`}
-                className="group lift flex flex-col justify-between gap-4 rounded-lg border bg-card p-5"
+                className="group lift flex flex-col justify-between gap-4 panel p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -103,7 +103,7 @@ export default async function DevicesPage() {
       )}
 
       {legacy.length > 0 && (
-        <div className="rounded-lg border bg-card">
+        <div className="panel">
           <div className="border-b px-5 py-3">
             <p className="text-sm font-semibold">Daily-total tokens</p>
             <p className="text-[12px] text-muted-foreground">

@@ -3,17 +3,18 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens — "Laterite"
- * Warm paper surfaces, graphite ink and a single terracotta accent taken from the red laterite
- * soil of the Deccan. Data series use terracotta, slate, ochre and sage. No gradients.
+ * Design tokens — "Daylight"
+ * A soft mineral canvas, white rounded panels lifted by soft shadow (no hard borders), near-black ink,
+ * forest green for action and logged data, sun yellow for the one thing happening now, and a live
+ * sky panel whose colour follows the time of day at the user's roof. Numbers are large and light.
  */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-heading: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -36,6 +37,8 @@
   --color-destructive: var(--destructive);
   --color-positive: var(--positive);
   --color-warning: var(--warning);
+  --color-sun: var(--sun);
+  --color-sun-foreground: var(--sun-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -50,99 +53,109 @@
   --color-card: var(--card);
   --color-surface: var(--surface);
 
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
-  --radius-2xl: 8px;
-  --radius-3xl: 8px;
-  --radius-4xl: 8px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --radius-3xl: 32px;
+  --radius-4xl: 40px;
+
+  --shadow-panel: 0 1px 2px rgb(20 28 22 / 0.04), 0 12px 32px -18px rgb(20 28 22 / 0.18);
+  --shadow-float: 0 2px 6px rgb(20 28 22 / 0.06), 0 24px 48px -20px rgb(20 28 22 / 0.28);
 }
 
 :root {
-  --background: #f5f2ec;
-  --surface: #efebe3;
-  --foreground: #1d1b18;
-  --card: #fbfaf7;
-  --card-foreground: #1d1b18;
-  --popover: #fbfaf7;
-  --popover-foreground: #1d1b18;
+  --background: #eceee9;
+  --surface: #f4f5f1;
+  --foreground: #121713;
+  --card: #fcfcfa;
+  --card-foreground: #121713;
+  --popover: #fcfcfa;
+  --popover-foreground: #121713;
 
-  --primary: #b4532a;
-  --primary-foreground: #fbfaf7;
-  --secondary: #e8e3d9;
-  --secondary-foreground: #2a2723;
-  --muted: #ebe6dc;
-  --muted-foreground: #6b655c;
-  --accent: #f1e3da;
-  --accent-foreground: #8a3c1c;
+  --primary: #1d5b3e;
+  --primary-foreground: #fcfcfa;
+  --secondary: #e4e7e1;
+  --secondary-foreground: #1f2620;
+  --muted: #eef0eb;
+  --muted-foreground: #5f675f;
+  --accent: #fbefc4;
+  --accent-foreground: #6b4e00;
 
-  --destructive: #a63d32;
-  --positive: #4f6b4a;
-  --warning: #a8741a;
+  --sun: #f4c23d;
+  --sun-foreground: #2a1f00;
 
-  --border: #ddd6c9;
-  --input: #d4ccbd;
-  --ring: #b4532a;
+  --destructive: #b2392c;
+  --positive: #1d6b45;
+  --warning: #9a6700;
 
-  --chart-1: #b4532a;
-  --chart-2: #44606b;
-  --chart-3: #c08a2e;
-  --chart-4: #6f8566;
-  --chart-5: #8c7b6b;
+  --border: #e1e4dd;
+  --input: #d6dad2;
+  --ring: #1d5b3e;
 
-  --sidebar: #efebe3;
-  --sidebar-foreground: #2a2723;
-  --sidebar-border: #ddd6c9;
-  --sidebar-accent: #e4ded2;
-  --sidebar-accent-foreground: #1d1b18;
-  --sidebar-primary: #b4532a;
-  --sidebar-primary-foreground: #fbfaf7;
-  --sidebar-ring: #b4532a;
+  /* Modelled (sun), logged (forest), neural (ink), sky, stone */
+  --chart-1: #e3a51a;
+  --chart-2: #1d6b45;
+  --chart-3: #121713;
+  --chart-4: #4f86b0;
+  --chart-5: #a3aba2;
 
-  --radius: 6px;
+  --sidebar: #f4f5f1;
+  --sidebar-foreground: #1f2620;
+  --sidebar-border: #e1e4dd;
+  --sidebar-accent: #e4e7e1;
+  --sidebar-accent-foreground: #121713;
+  --sidebar-primary: #1d5b3e;
+  --sidebar-primary-foreground: #fcfcfa;
+  --sidebar-ring: #1d5b3e;
+
+  --radius: 18px;
 }
 
 .dark {
-  --background: #151412;
-  --surface: #1b1a17;
-  --foreground: #ece7de;
-  --card: #1e1c19;
-  --card-foreground: #ece7de;
-  --popover: #1e1c19;
-  --popover-foreground: #ece7de;
+  --background: #0f1311;
+  --surface: #151a17;
+  --foreground: #e9ede7;
+  --card: #171c19;
+  --card-foreground: #e9ede7;
+  --popover: #171c19;
+  --popover-foreground: #e9ede7;
 
-  --primary: #d26a3d;
-  --primary-foreground: #151412;
-  --secondary: #2a2824;
-  --secondary-foreground: #ece7de;
-  --muted: #26241f;
-  --muted-foreground: #a39b8f;
-  --accent: #33241c;
-  --accent-foreground: #f0b396;
+  --primary: #6fc79a;
+  --primary-foreground: #0f1311;
+  --secondary: #222924;
+  --secondary-foreground: #e9ede7;
+  --muted: #1d231f;
+  --muted-foreground: #9aa39b;
+  --accent: #3a3112;
+  --accent-foreground: #f6d77a;
 
-  --destructive: #d46a5c;
-  --positive: #8fae86;
-  --warning: #d6a14a;
+  --sun: #f4c23d;
+  --sun-foreground: #2a1f00;
 
-  --border: #33302a;
-  --input: #3b3730;
-  --ring: #d26a3d;
+  --destructive: #e07a6c;
+  --positive: #6fc79a;
+  --warning: #e0b04a;
 
-  --chart-1: #d26a3d;
-  --chart-2: #7d9aa6;
-  --chart-3: #d6a14a;
-  --chart-4: #8fae86;
-  --chart-5: #a89584;
+  --border: #262d28;
+  --input: #2f3731;
+  --ring: #6fc79a;
 
-  --sidebar: #1b1a17;
-  --sidebar-foreground: #ece7de;
-  --sidebar-border: #2c2925;
-  --sidebar-accent: #26241f;
-  --sidebar-accent-foreground: #ece7de;
-  --sidebar-primary: #d26a3d;
-  --sidebar-primary-foreground: #151412;
-  --sidebar-ring: #d26a3d;
+  --chart-1: #f0b73a;
+  --chart-2: #6fc79a;
+  --chart-3: #e9ede7;
+  --chart-4: #7fb2d9;
+  --chart-5: #6b746c;
+
+  --sidebar: #151a17;
+  --sidebar-foreground: #e9ede7;
+  --sidebar-border: #262d28;
+  --sidebar-accent: #1d231f;
+  --sidebar-accent-foreground: #e9ede7;
+  --sidebar-primary: #6fc79a;
+  --sidebar-primary-foreground: #0f1311;
+  --sidebar-ring: #6fc79a;
 }
 
 @layer base {
@@ -155,10 +168,18 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: 'ss01', 'tnum';
+    font-feature-settings: 'tnum';
   }
   ::selection {
-    background: color-mix(in srgb, var(--primary) 22%, transparent);
+    background: color-mix(in srgb, var(--sun) 55%, transparent);
+    color: var(--foreground);
+  }
+  :root {
+    caret-color: var(--primary);
+    scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+  }
+  a {
+    text-underline-offset: 3px;
   }
 }
 
@@ -183,30 +204,11 @@
   to { transform: scaleY(1); }
 }
 .grow-bar { transform-origin: bottom; animation: grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.guide-body h2 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; margin-top: 2.25rem; }
+.guide-body h2 { font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.01em; margin-top: 2.25rem; }
 .guide-body p { color: var(--foreground); }
 .guide-body ul { list-style: disc; padding-left: 1.25rem; }
 .guide-body li + li { margin-top: 0.25rem; }
-@keyframes sun-arc {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
-}
-@keyframes curve-trace {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-@keyframes fill-in {
-  from { opacity: 0; }
-  to { opacity: 0.1; }
-}
-/* Hero: sun travels the arc while the output curve traces underneath, in sync. */
-.hero-sun {
-  offset-path: path('M40,250 Q260,-40 480,250');
-  offset-rotate: 0deg;
-  animation: sun-arc 7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-}
-.hero-curve { stroke-dasharray: 1; animation: curve-trace 7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
-.hero-fill { animation: fill-in 7s ease-in-out infinite alternate; }
+
 
 @layer utilities {
   .animate-in-up { animation: in-up 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -219,8 +221,7 @@
   .lift { transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
   .lift:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
-    box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.35);
+    box-shadow: var(--shadow-float);
   }
   .draw-path { stroke-dasharray: 1; animation: draw 900ms ease-out both; }
   .flow-dash { animation: flow 1.2s linear infinite; }
@@ -242,16 +243,89 @@
 @layer utilities {
   /* Tabular figures for every number on screen. */
   .num {
-    font-family: var(--font-plex-mono), ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
-  .eyebrow {
-    font-size: 11px;
-    line-height: 16px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-    font-weight: 500;
+  /* Large light figures, as on a meter face. */
+  .figure {
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
   }
+  /* Small label that names a figure (never a kicker above a heading). */
+  .eyebrow {
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    font-weight: 450;
+  }
+  .panel {
+    background: var(--card);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+/* Landing hero: the facts strip is cut into the hero's lower-left corner, with concave joins. */
+@media (min-width: 1024px) {
+  .notch::before,
+  .notch::after {
+    content: '';
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    background: radial-gradient(circle at 100% 0, transparent 35.5px, var(--background) 36px);
+  }
+  .notch::before {
+    left: 0;
+    top: -36px;
+  }
+  .notch::after {
+    right: -36px;
+    bottom: 0;
+  }
+}
+
+/* Motion: one authored entrance per surface ------------------------------------------------------- */
+@keyframes ken-burns {
+  from { transform: scale(1.14); }
+  to { transform: scale(1.02); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes dot-on {
+  from { opacity: 0.22; }
+}
+@keyframes sun-sweep {
+  from { transform: rotate(calc(var(--sweep, 0deg) * -1)); }
+  to { transform: rotate(0deg); }
+}
+@keyframes orbit {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@keyframes glow-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.35; }
+  50% { transform: scale(1.35); opacity: 0.12; }
+}
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.ken-burns { animation: ken-burns 2.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise { animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dot-on { animation: dot-on 500ms ease-out both; }
+.sun-sweep { transform-box: view-box; animation: sun-sweep 1.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.glow-pulse { transform-box: fill-box; transform-origin: center; animation: glow-pulse 3.2s ease-in-out infinite; }
+.drift { animation: drift 6s ease-in-out infinite; }
+.orbit { offset-rotate: 0deg; animation: orbit 9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+
+/* Scroll reveal (class added by <Reveal>). */
+.reveal { opacity: 0; transform: translateY(32px); filter: blur(8px); transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal.is-in { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; filter: none; }
 }

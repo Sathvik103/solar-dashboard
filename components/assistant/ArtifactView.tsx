@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { Artifact } from '@/lib/agent/artifacts'
 
-const AXIS = { fontSize: 10.5, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-plex-mono)' }
+const AXIS = { fontSize: 10.5, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-geist)' }
 const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)']
 
 function fmt(v: unknown, unit: string) {
@@ -54,19 +54,19 @@ export default function ArtifactView({ artifact }: { artifact: Artifact }) {
       <div className="h-[170px]">
         <ResponsiveContainer width="100%" height="100%">
           <Chart data={artifact.data} margin={{ top: 4, right: 4, bottom: 0, left: -18 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 6" />
             <XAxis dataKey={artifact.xKey} tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" />
             <YAxis tick={AXIS} tickLine={false} axisLine={false} width={48} />
             <Tooltip
               cursor={{ fill: 'var(--muted)' }}
-              contentStyle={{ background: 'var(--popover)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }}
+              contentStyle={{ background: 'var(--popover)', border: 'none', borderRadius: 14, boxShadow: 'var(--shadow-float)', fontSize: 12 }}
               formatter={(v, name) => [fmt(v, artifact.unit), name]}
             />
             {artifact.series.map((s, i) =>
               artifact.kind === 'line' ? (
                 <Line key={s.key} dataKey={s.key} name={s.label} stroke={COLORS[i % 3]} strokeWidth={1.75} dot={false} animationDuration={700} />
               ) : (
-                <Bar key={s.key} dataKey={s.key} name={s.label} fill={COLORS[i % 3]} radius={[2, 2, 0, 0]} maxBarSize={28} animationDuration={700} />
+                <Bar key={s.key} dataKey={s.key} name={s.label} fill={COLORS[i % 3]} radius={[6, 6, 6, 6]} maxBarSize={28} animationDuration={700} />
               )
             )}
           </Chart>

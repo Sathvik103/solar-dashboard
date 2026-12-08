@@ -3,7 +3,7 @@
 import { Bar, CartesianGrid, Cell, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { LedgerRow } from '@/lib/billing/ledger'
 
-const AXIS = { fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-plex-mono)' }
+const AXIS = { fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-geist)' }
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** Net units per month (positive = billed import, negative = banked export) and the running credit. */
@@ -18,15 +18,15 @@ export default function LedgerChart({ rows }: { rows: LedgerRow[] }) {
     <div className="h-[260px]">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 6" />
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
-          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={48} unit=" u" />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} unit=" u" />
           <Tooltip
             cursor={{ fill: 'var(--muted)' }}
-            contentStyle={{ background: 'var(--popover)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }}
+            contentStyle={{ background: 'var(--popover)', border: 'none', borderRadius: 14, boxShadow: 'var(--shadow-float)', fontSize: 12 }}
             formatter={(v, name) => [`${Number(v).toFixed(0)} kWh`, name === 'net' ? 'Net import (+) / export (−)' : 'Credit balance']}
           />
-          <Bar dataKey="net" radius={[2, 2, 0, 0]} maxBarSize={28} animationDuration={700}>
+          <Bar dataKey="net" radius={[6, 6, 6, 6]} maxBarSize={28} animationDuration={700}>
             {data.map((d, i) => (
               <Cell
                 key={i}

@@ -43,7 +43,7 @@ export default function TariffGuide() {
           The category depends on the whole month&apos;s units, and each category has its own telescopic slabs. The fixed charge
           is ₹{LT1_FIXED_CHARGE_PER_KW_INR} per kW of sanctioned load per month.
         </p>
-        <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
+        <div className="mt-4 panel overflow-x-auto">
           <table className="w-full text-[14px]">
             <thead>
               <tr className="border-b text-left">
@@ -64,7 +64,7 @@ export default function TariffGuide() {
       <section>
         <h2>Worked examples</h2>
         <p>Energy plus fixed charge for a 1 kW sanctioned load, before electricity duty and fuel surcharge.</p>
-        <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
+        <div className="mt-4 panel overflow-x-auto">
           <table className="w-full text-[14px]">
             <thead>
               <tr className="border-b text-left">

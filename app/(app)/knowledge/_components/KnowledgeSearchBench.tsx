@@ -122,7 +122,7 @@ export default function KnowledgeSearchBench() {
         {error && <p className="text-[13px] text-destructive">{error}</p>}
 
         {results === null ? (
-          <div className="rounded-lg border bg-card">
+          <div className="panel">
             <p className="eyebrow border-b px-5 py-2.5">Try a question</p>
             <ul className="divide-y">
               {TELANGANA_EVALUATION_QUERIES.slice(0, 6).map((q) => (
@@ -155,7 +155,7 @@ export default function KnowledgeSearchBench() {
               </AskButton>
             </div>
             {results.map((result, i) => (
-              <article key={result.chunkId || i} className="rounded-lg border bg-card">
+              <article key={result.chunkId || i} className="panel">
                 <header className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-medium">{result.source.title}</p>

@@ -5,13 +5,14 @@ import { Slot } from 'radix-ui'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex h-5 w-fit shrink-0 items-center gap-1 rounded-sm border px-1.5 text-[11px] font-medium whitespace-nowrap [&>svg]:size-3',
+  'inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium whitespace-nowrap [&>svg]:size-3',
   {
     variants: {
       variant: {
         default: 'border-transparent bg-accent text-accent-foreground',
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        outline: 'border-border text-muted-foreground',
+        outline: 'border-border bg-card text-muted-foreground',
+        sun: 'border-transparent bg-sun text-sun-foreground',
         positive: 'border-transparent bg-positive/12 text-positive',
         warning: 'border-transparent bg-warning/12 text-warning',
         destructive: 'border-transparent bg-destructive/10 text-destructive',

@@ -9,9 +9,9 @@ const NODES = [
   { x: 595, title: 'Rollups', sub: 'Samples to daily energy' },
 ]
 
-export default function PipelineDiagram() {
+export default function PipelineDiagram({ className = 'panel' }: { className?: string }) {
   return (
-    <figure className="overflow-x-auto rounded-lg border bg-card p-5">
+    <figure className={`overflow-x-auto p-5 ${className}`}>
       <svg viewBox="0 0 780 96" className="min-w-[640px]" role="img" aria-labelledby="pipeline-title">
         <title id="pipeline-title">Device data pipeline</title>
         {NODES.slice(0, -1).map((n, i) => (
@@ -39,7 +39,7 @@ export default function PipelineDiagram() {
             <circle cx={n.x + 160} cy={28} r={3} fill={i === 3 ? 'var(--positive)' : 'var(--primary)'} />
           </g>
         ))}
-        <text x={10} y={90} fontSize={10.5} fill="var(--muted-foreground)" fontFamily="var(--font-plex-mono)">
+        <text x={10} y={90} fontSize={10.5} fill="var(--muted-foreground)" fontFamily="var(--font-geist)">
           token-authenticated · idempotent on (device, timestamp) · 1,000 samples per batch · rate limited per device
         </text>
       </svg>

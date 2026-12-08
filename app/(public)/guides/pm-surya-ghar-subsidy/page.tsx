@@ -52,7 +52,7 @@ export default function SubsidyGuide() {
           Installed cost uses a market estimate of {inr(SOLAR_COST_PER_KW_INR)} per kW for an on-grid system; quotes vary by brand
           and installer.
         </p>
-        <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
+        <div className="mt-4 panel overflow-x-auto">
           <table className="w-full text-[14px]">
             <thead>
               <tr className="border-b text-left">

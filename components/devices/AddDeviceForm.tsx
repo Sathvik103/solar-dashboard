@@ -30,7 +30,7 @@ export default function AddDeviceForm({ defaultOpen = false }: { defaultOpen?: b
 
   if (state?.token && state.deviceId) {
     return (
-      <div className="animate-in-up space-y-4 rounded-lg border bg-card p-5">
+      <div className="animate-in-up space-y-4 panel p-5">
         <TokenReveal token={state.token} title={`${state.deviceName} is registered.`} />
         <Button asChild>
           <Link href={`/devices/${state.deviceId}`}>
@@ -50,7 +50,7 @@ export default function AddDeviceForm({ defaultOpen = false }: { defaultOpen?: b
   }
 
   return (
-    <form action={action} className="animate-in-up rounded-lg border bg-card">
+    <form action={action} className="animate-in-up panel">
       <div className="flex items-center justify-between border-b px-5 py-3">
         <p className="text-sm font-semibold">Register a device</p>
         <Button type="button" variant="ghost" size="icon-xs" aria-label="Cancel" onClick={() => setOpen(false)}>

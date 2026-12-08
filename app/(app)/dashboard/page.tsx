@@ -6,12 +6,13 @@ import { NET_METERING_SETTLEMENT_SOURCE, TARIFF_SOURCE } from '@/lib/calculation
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { EmptyState, Notice, Page, Stat, StatGrid, fmtInr, fmtNum } from '@/components/layout/Page'
-import { DailyEnergyChart, Legend, TodayOutputChart } from '@/components/charts/EnergyCharts'
+import { EmptyState, Notice, Page, Stat, fmtInr, fmtNum } from '@/components/layout/Page'
+import { Figure } from '@/components/layout/Figure'
+import SkyPanel from '@/components/dashboard/SkyPanel'
+import { DailyEnergyChart, ForecastComparisonChart, Legend, TodayOutputChart } from '@/components/charts/EnergyCharts'
 import GridExchangeCard from '@/components/GridExchangeCard'
 import AskButton from '@/components/assistant/AskButton'
-import CountUp from '@/components/motion/CountUp'
-import DeviceStatusDot from '@/components/devices/DeviceStatusDot'
+import { weatherModelLabel } from '@/lib/ml/neuralForecast'
 
 export const metadata = { title: 'Overview' }
 
@@ -21,7 +22,9 @@ const TARIFF_LABEL = { profile: 'from your profile', 'bill-history': 'from your 
 export default async function DashboardPage() {
   const user = await requireUser()
   const o = await buildDashboardOverview(user.id)
-  const { profile, sizing, today, basis, tariffInrPerKwh: tariff, calibration } = o
+  const { profile, sizing, today, basis, tariffInrPerKwh: tariff, calibration, next24h } = o
+  const neural = next24h?.neural.status === 'ok' ? next24h.neural.data : null
+  const neuralArch = neural ? neural.architecture.charAt(0).toUpperCase() + neural.architecture.slice(1) : null
 
   const todayKwh = today.loggedKwh ?? today.modelledKwh
   const todayIsLogged = today.loggedKwh != null
@@ -34,14 +37,6 @@ export default async function DashboardPage() {
         basis
           ? `${fmtNum(basis.capacityKw, 1)} kW ${BASIS_LABEL[basis.kind]}${place ? ` in ${place}` : ''}.`
           : 'Add your consumption to see modelled output and savings.'
-      }
-      actions={
-        <>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/history">Log a reading</Link>
-          </Button>
-          <AskButton question="Summarise my solar performance and savings this month.">Ask about this</AskButton>
-        </>
       }
     >
       {!sizing && !basis && (
@@ -64,57 +59,27 @@ export default async function DashboardPage() {
         </Notice>
       )}
 
-      <StatGrid>
-        <Stat
-          label="Output now"
-          value={
-            o.live ? (
-              <CountUp value={o.live.powerKw} decimals={2} />
-            ) : today.currentKw != null ? (
-              <CountUp value={today.currentKw} decimals={2} />
-            ) : (
-              '—'
-            )
-          }
-          unit="kW"
-          note={
-            o.live ? (
-              <span className="inline-flex items-center gap-1.5">
-                <DeviceStatusDot status="online" showLabel={false} />
-                Measured by {o.live.devices} device{o.live.devices > 1 ? 's' : ''}
-                {o.live.simulated ? ' (simulated)' : ''}
-              </span>
-            ) : basis ? (
-              calibration ? 'Modelled, calibrated to your readings' : 'Modelled from live weather'
-            ) : (
-              'Needs a system size'
-            )
-          }
-        />
-        <Stat
-          label="Today"
-          value={todayKwh != null ? <CountUp value={todayKwh} decimals={1} /> : '—'}
-          unit="kWh"
-          note={todayKwh == null ? 'No data yet' : todayIsLogged ? 'Logged reading' : 'Forecast for the full day'}
-        />
-        <Stat
-          label="Saved this month"
-          value={o.monthToDate?.savedInr != null ? <CountUp value={o.monthToDate.savedInr} prefix="₹" /> : '—'}
-          tone={o.monthToDate?.savedInr ? 'positive' : undefined}
-          note={
-            o.monthToDate
-              ? `${fmtNum(o.monthToDate.loggedKwh, 1)} kWh over ${o.monthToDate.days} logged day(s)`
-              : 'Log readings to track savings'
-          }
-        />
-        <Stat
-          label="Tariff per kWh"
-          value={tariff != null ? `₹${fmtNum(tariff, 2)}` : '—'}
-          note={o.tariffSource ? TARIFF_LABEL[o.tariffSource] : 'Add a bill or monthly units'}
-        />
-      </StatGrid>
+      <SkyPanel
+        location={o.location}
+        output={{
+          kw: o.live ? o.live.powerKw : today.currentKw,
+          measured: Boolean(o.live),
+          note: o.live
+            ? `Measured by ${o.live.devices} device${o.live.devices > 1 ? 's' : ''}${o.live.simulated ? ' (simulated)' : ''}`
+            : basis
+              ? calibration
+                ? 'Modelled, calibrated to your readings'
+                : 'Modelled from live weather'
+              : 'Needs a system size',
+        }}
+        today={{
+          kwh: todayKwh,
+          note: todayKwh == null ? 'No data yet' : todayIsLogged ? 'Logged reading' : 'Forecast for the full day',
+        }}
+        next24h={next24h ? { neuralKwh: next24h.neuralKwh, physicsKwh: next24h.physicsKwh } : null}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <div>
@@ -122,7 +87,9 @@ export default async function DashboardPage() {
               <CardDescription>Hourly estimate from irradiance and temperature at your location.</CardDescription>
             </div>
             {today.modelledKwh != null && (
-              <span className="num text-[13px] text-muted-foreground">{fmtNum(today.modelledKwh, 1)} kWh</span>
+              <Badge variant="outline" className="num">
+                {fmtNum(today.modelledKwh, 1)} kWh
+              </Badge>
             )}
           </CardHeader>
           <CardContent>
@@ -134,38 +101,90 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
+        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+          <Stat
+            label="Saved this month"
+            value={<Figure value={o.monthToDate?.savedInr ?? null} decimals={0} prefix="₹" />}
+            tone={o.monthToDate?.savedInr ? 'positive' : undefined}
+            note={
+              o.monthToDate
+                ? `${fmtNum(o.monthToDate.loggedKwh, 1)} kWh over ${o.monthToDate.days} logged day(s)`
+                : 'Log readings to track savings'
+            }
+          />
+          <Stat
+            label="Tariff per kWh"
+            value={<Figure value={tariff} decimals={2} prefix="₹" />}
+            note={o.tariffSource ? TARIFF_LABEL[o.tariffSource] : 'Add a bill or monthly units'}
+          />
+          <Stat
+            label={o.grid && o.grid.netExportKwh < 0 ? 'Net draw from grid' : 'Net export to grid'}
+            value={<Figure value={o.grid ? Math.abs(o.grid.netExportKwh) : null} decimals={1} unit="kWh" />}
+            note={o.grid ? 'From your meter readings' : 'Log a meter reading to track this'}
+          />
+        </div>
+      </div>
+
+      {next24h && (
         <Card>
           <CardHeader>
-            <CardTitle>Model</CardTitle>
+            <div>
+              <CardTitle>Next 24 hours</CardTitle>
+              <CardDescription>
+                The physics model against a neural forecast trained on 19 years of hourly data for your region, both
+                scaled to your system.
+              </CardDescription>
+            </div>
+            <Legend
+              items={[
+                { label: 'Physics model', color: 'var(--chart-1)' },
+                ...(neural ? [{ label: 'Neural forecast', color: 'var(--chart-2)', shape: 'line' as const }] : []),
+              ]}
+            />
           </CardHeader>
-          <CardContent className="space-y-4 text-[13px]">
-            <dl className="divide-y">
+          <CardContent className="space-y-4">
+            {next24h.neural.status === 'unconfigured' && (
+              <Notice>The neural forecast service is not connected, so only the physics model is shown.</Notice>
+            )}
+            {next24h.neural.status === 'unavailable' && (
+              <Notice tone="warning">
+                Neural forecast unavailable ({next24h.neural.reason}). Only the physics model is shown.
+              </Notice>
+            )}
+            <ForecastComparisonChart startMs={next24h.startMs} physics={next24h.physics} neural={next24h.neuralPoints} />
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                ['System', basis ? `${fmtNum(basis.capacityKw, 1)} kW, ${BASIS_LABEL[basis.kind]}` : 'Not set'],
-                ['Weather', o.weather.available ? 'Open-Meteo, hourly' : 'Unavailable'],
-                ['Calibration', calibration ? `×${calibration.factor} from ${calibration.days} days` : 'Needs 7 logged days'],
+                ['Physics model', `${fmtNum(next24h.physicsKwh, 1)} kWh`],
+                ['Neural forecast', next24h.neuralKwh != null ? `${fmtNum(next24h.neuralKwh, 1)} kWh` : '—'],
+                ['Neural model', neural ? `${neuralArch}, ${weatherModelLabel(neural.inputs.weather_model)}` : '—'],
                 [
-                  'Daily error',
-                  calibration
-                    ? `${fmtNum(calibration.mapeBeforePercent, 1)}% → ${fmtNum(calibration.mapeAfterPercent, 1)}%`
+                  'Tested on 2022–23',
+                  neural
+                    ? `${fmtNum(neural.metrics.skill_vs_persistence_pct, 0)}% lower error than “same as yesterday”`
                     : '—',
                 ],
               ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 py-2 first:pt-0">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd className="num text-right">{v}</dd>
+                <div key={k} className="rounded-md bg-muted px-4 py-3.5">
+                  <p className="eyebrow">{k}</p>
+                  <p className="num mt-1 text-[16px]">{v}</p>
                 </div>
               ))}
-            </dl>
-            <p className="text-[12px] text-muted-foreground">
-              The physics model is fitted to your logged days over the last 90 days (least squares on daily energy) and
-              re-fitted with every new reading.
-            </p>
+            </div>
+            {neural && (
+              <p className="text-[12px] text-muted-foreground">
+                The neural model reads the last {neural.inputs.history_hours} hours of weather and the{' '}
+                {weatherModelLabel(neural.inputs.weather_model)} forecast for {neural.site.label}, trained for a south-facing
+                array at {neural.inputs.array.tilt_deg}° tilt. Both lines use your size, shading and calibration.
+                {next24h.orientationMismatch && profile?.roofOrientation
+                  ? ` Your roof faces ${profile.roofOrientation}, so treat the neural line as approximate.`
+                  : ''}
+              </p>
+            )}
           </CardContent>
         </Card>
-      </div>
+      )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <div>
@@ -208,7 +227,7 @@ export default async function DashboardPage() {
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {[
                 ['Size', `${sizing.recommendedCapacityKw} kW`],
                 ['Covers', `${sizing.coveragePercentage}% of use`],
@@ -216,9 +235,9 @@ export default async function DashboardPage() {
                 ['Subsidy', fmtInr(sizing.subsidyAmountInr)],
                 ['Payback', `${sizing.paybackPeriodYears} yrs`],
               ].map(([k, v]) => (
-                <div key={k} className="bg-card px-4 py-3">
+                <div key={k} className="rounded-md bg-muted px-4 py-3.5">
                   <p className="eyebrow">{k}</p>
-                  <p className="num mt-0.5 text-[17px]">{v}</p>
+                  <p className="num mt-1 text-[22px] tracking-[-0.02em]">{v}</p>
                 </div>
               ))}
             </div>
@@ -229,7 +248,49 @@ export default async function DashboardPage() {
         </Card>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle>Model</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-[13.5px]">
+            <dl className="divide-y">
+              {[
+                ['System', basis ? `${fmtNum(basis.capacityKw, 1)} kW, ${BASIS_LABEL[basis.kind]}` : 'Not set'],
+                ['Weather', o.weather.available ? 'Open-Meteo, hourly' : 'Unavailable'],
+                ['Calibration', calibration ? `×${calibration.factor} from ${calibration.days} days` : 'Needs 7 logged days'],
+                [
+                  'Daily error',
+                  calibration
+                    ? `${fmtNum(calibration.mapeBeforePercent, 1)}% → ${fmtNum(calibration.mapeAfterPercent, 1)}%`
+                    : '—',
+                ],
+                [
+                  'Neural forecast',
+                  neural
+                    ? `${neuralArch}, ${neural.site.label.split(',')[0]}`
+                    : !next24h
+                      ? basis
+                        ? 'Needs live weather'
+                        : 'Needs a system size'
+                      : next24h.neural.status === 'unavailable'
+                        ? 'Unavailable'
+                        : 'Not connected',
+                ],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 py-2.5 first:pt-0">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="num text-right">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-[12.5px] leading-5 text-muted-foreground">
+              The physics model is fitted to your logged days over the last 90 days (least squares on daily energy) and
+              re-fitted with every new reading.
+            </p>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Rules in use</CardTitle>
@@ -254,7 +315,7 @@ export default async function DashboardPage() {
           <CardHeader>
             <CardTitle>Common questions</CardTitle>
           </CardHeader>
-          <ul className="divide-y border-t">
+          <ul className="mx-3 mb-3 space-y-1.5">
             {[
               'How much subsidy would I get for a 3 kW system?',
               'What is the TSSPDCL approval procedure for net metering?',
@@ -265,7 +326,7 @@ export default async function DashboardPage() {
                   question={q}
                   variant="ghost"
                   icon={false}
-                  className="h-auto w-full justify-between rounded-none px-5 py-3 text-left font-normal whitespace-normal"
+                  className="h-auto w-full justify-between rounded-md bg-muted px-4 py-3 text-left font-normal whitespace-normal hover:bg-secondary"
                 >
                   <span>{q}</span>
                   <ArrowRight className="text-muted-foreground" />

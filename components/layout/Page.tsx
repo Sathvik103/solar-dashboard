@@ -15,15 +15,15 @@ export function Page({
   className?: string
 }) {
   return (
-    <div className={cn('mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-10 lg:py-8', className)}>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className={cn('mx-auto w-full max-w-[1280px] px-4 pt-3 pb-28 sm:px-6 lg:px-8 lg:pb-12', className)}>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-semibold leading-8 tracking-tight">{title}</h1>
-          {description && <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">{description}</p>}
+          <h1 className="text-[32px] leading-[1.1] font-normal tracking-[-0.035em] text-balance sm:text-[38px]">{title}</h1>
+          {description && <p className="mt-1 max-w-2xl text-[14px] leading-6 text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      <div className="space-y-6">{children}</div>
+      <div className="space-y-4">{children}</div>
     </div>
   )
 }
@@ -45,20 +45,20 @@ export function Stat({
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-col gap-1 bg-card px-5 py-4', className)}>
+    <div className={cn('panel flex flex-col gap-1.5 px-5 py-4', className)}>
       <span className="eyebrow">{label}</span>
       <span
         className={cn(
-          'num text-[26px] font-medium leading-8 tracking-tight',
+          'figure text-[34px]',
           tone === 'positive' && 'text-positive',
           tone === 'warning' && 'text-warning',
           tone === 'primary' && 'text-primary'
         )}
       >
         {value}
-        {unit && <span className="ml-1 font-sans text-[13px] font-normal text-muted-foreground">{unit}</span>}
+        {unit && value !== '—' && <span className="ml-1.5 text-[15px] tracking-normal text-muted-foreground">{unit}</span>}
       </span>
-      {note && <span className="text-[12px] leading-5 text-muted-foreground">{note}</span>}
+      {note && <span className="text-[12.5px] leading-5 text-muted-foreground">{note}</span>}
     </div>
   )
 }
@@ -68,7 +68,7 @@ export function StatGrid({ children, className }: { children: React.ReactNode; c
   return (
     <div
       className={cn(
-        'stagger grid grid-cols-1 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 xl:grid-cols-4',
+        'stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4',
         className
       )}
     >
@@ -79,8 +79,8 @@ export function StatGrid({ children, className }: { children: React.ReactNode; c
 
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-dashed px-5 py-8 text-center">
-      <p className="text-[13px] font-medium">{title}</p>
+    <div className="rounded-lg bg-muted px-6 py-10 text-center">
+      <p className="text-[14px] font-medium">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-md text-[13px] text-muted-foreground">{children}</div>}
     </div>
   )
@@ -97,8 +97,8 @@ export function Notice({
     <div
       role={tone === 'warning' ? 'alert' : 'note'}
       className={cn(
-        'rounded-md border px-4 py-3 text-[13px]',
-        tone === 'warning' ? 'border-warning/30 bg-warning/8 text-foreground' : 'bg-surface text-muted-foreground'
+        'rounded-lg px-5 py-3.5 text-[13.5px] leading-6',
+        tone === 'warning' ? 'bg-accent text-accent-foreground' : 'panel text-muted-foreground'
       )}
     >
       {children}

@@ -18,7 +18,7 @@ type Sample = {
 }
 
 const POLL_MS = 15_000
-const AXIS = { fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-plex-mono)' }
+const AXIS = { fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-geist)' }
 
 function istTime(iso: string) {
   return new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
@@ -87,41 +87,41 @@ export default function LiveDevicePanel({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 xl:grid-cols-4">
-        <div className="bg-card px-5 py-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="panel px-6 py-5">
           <div className="flex items-center justify-between">
             <span className="eyebrow">Power now</span>
             <DeviceStatusDot status={status} showLabel={false} />
           </div>
-          <p className="num mt-1 text-[30px] leading-9">
+          <p className="figure mt-2 text-[40px]">
             {latest?.powerW != null && status !== 'offline' ? <CountUp value={latest.powerW / 1000} decimals={2} /> : '—'}
-            <span className="ml-1 font-sans text-[13px] text-muted-foreground">kW</span>
+            <span className="ml-1.5 text-[15px] tracking-normal text-muted-foreground">kW</span>
           </p>
           <p className="text-[12px] text-muted-foreground">Last sample {relativeTime(lastSeen)}</p>
         </div>
-        <div className="bg-card px-5 py-4">
+        <div className="panel px-6 py-5">
           <span className="eyebrow">Energy today</span>
-          <p className="num mt-1 text-[30px] leading-9">
+          <p className="figure mt-2 text-[40px]">
             <CountUp value={todayKwh} decimals={2} />
-            <span className="ml-1 font-sans text-[13px] text-muted-foreground">kWh</span>
+            <span className="ml-1.5 text-[15px] tracking-normal text-muted-foreground">kWh</span>
           </p>
           <p className="text-[12px] text-muted-foreground">
             {samples.some((s) => s.energyWhTotal != null) ? 'From the lifetime counter' : 'Integrated from power'}
           </p>
         </div>
-        <div className="bg-card px-5 py-4">
+        <div className="panel px-6 py-5">
           <span className="eyebrow">Peak today</span>
-          <p className="num mt-1 text-[30px] leading-9">
+          <p className="figure mt-2 text-[40px]">
             <CountUp value={peakKw} decimals={2} />
-            <span className="ml-1 font-sans text-[13px] text-muted-foreground">kW</span>
+            <span className="ml-1.5 text-[15px] tracking-normal text-muted-foreground">kW</span>
           </p>
           <p className="text-[12px] text-muted-foreground">{samples.length} samples received</p>
         </div>
-        <div className="bg-card px-5 py-4">
+        <div className="panel px-6 py-5">
           <span className="eyebrow">Data completeness</span>
-          <p className="num mt-1 text-[30px] leading-9">
+          <p className="figure mt-2 text-[40px]">
             <CountUp value={quality * 100} decimals={0} />
-            <span className="ml-1 font-sans text-[13px] text-muted-foreground">%</span>
+            <span className="ml-1.5 text-[15px] tracking-normal text-muted-foreground">%</span>
           </p>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
             <div className="h-full bg-primary transition-[width] duration-700" style={{ width: `${quality * 100}%` }} />
@@ -150,11 +150,11 @@ export default function LiveDevicePanel({
             <div className="h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chart} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
-                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 6" />
                   <XAxis dataKey="t" tick={AXIS} tickLine={false} axisLine={false} minTickGap={40} />
-                  <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} unit=" kW" />
+                  <YAxis tick={AXIS} tickLine={false} axisLine={false} width={56} unit=" kW" />
                   <Tooltip
-                    contentStyle={{ background: 'var(--popover)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 12 }}
+                    contentStyle={{ background: 'var(--popover)', border: 'none', borderRadius: 14, boxShadow: 'var(--shadow-float)', fontSize: 12 }}
                     formatter={(v) => [`${Number(v).toFixed(2)} kW`, 'Power']}
                   />
                   <Area

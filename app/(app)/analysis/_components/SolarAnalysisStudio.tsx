@@ -43,15 +43,18 @@ function toOrientation(o?: string | null): Orientation {
   return o === 'south-east' || o === 'south-west' || o === 'east' || o === 'west' ? o : 'south'
 }
 
-const AXIS = { fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-plex-mono)' }
+const AXIS = { fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: 'var(--font-geist)' }
 const TOOLTIP = {
   contentStyle: {
-    background: 'var(--popover)',
-    border: '1px solid var(--border)',
-    borderRadius: 6,
+    background: 'var(--foreground)',
+    color: 'var(--background)',
+    border: 'none',
+    borderRadius: 14,
+    boxShadow: 'var(--shadow-float)',
     fontSize: 12,
   },
-  labelStyle: { color: 'var(--foreground)', fontWeight: 500 },
+  itemStyle: { color: 'var(--background)' },
+  labelStyle: { color: 'var(--background)', fontWeight: 500 },
 }
 
 function NumberField({
@@ -293,12 +296,12 @@ export default function SolarAnalysisStudio({ initialProfile }: { initialProfile
               <div className="h-[220px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={economics.monthly} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
-                    <CartesianGrid vertical={false} stroke="var(--border)" />
+                    <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 6" />
                     <XAxis dataKey="month" tick={AXIS} tickLine={false} axisLine={false} />
                     <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} />
                     <ReferenceLine y={monthlyUnits} stroke="var(--chart-2)" strokeDasharray="4 3" />
                     <Tooltip {...TOOLTIP} cursor={{ fill: 'var(--muted)' }} formatter={(v) => [`${v} kWh`, 'Generation']} />
-                    <Bar dataKey="generation" fill="var(--chart-1)" radius={[2, 2, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+                    <Bar dataKey="generation" fill="var(--chart-1)" radius={[6, 6, 6, 6]} maxBarSize={22} isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -319,7 +322,7 @@ export default function SolarAnalysisStudio({ initialProfile }: { initialProfile
               <div className="h-[220px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={cashflowRows} margin={{ top: 8, right: 4, bottom: 0, left: -4 }}>
-                    <CartesianGrid vertical={false} stroke="var(--border)" />
+                    <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 6" />
                     <XAxis dataKey="year" tick={AXIS} tickLine={false} axisLine={false} />
                     <YAxis
                       tick={AXIS}

@@ -66,7 +66,7 @@ export default async function GenerationGuide() {
         <div className="mt-4">
           <StaticBars data={curve.monthlyCurve.map((m) => ({ label: m.month, value: m.monthlyKwh }))} unit="kWh per kW" />
         </div>
-        <div className="mt-6 overflow-x-auto rounded-lg border bg-card">
+        <div className="mt-6 panel overflow-x-auto">
           <table className="w-full text-[14px]">
             <thead>
               <tr className="border-b text-left">

@@ -36,10 +36,10 @@ export default function ChecksList({ checks }: { checks: BillCheck[] }) {
   const order: CheckStatus[] = ['fail', 'warn', 'ok', 'skipped']
   const sorted = [...checks].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))
   return (
-    <ul className="stagger divide-y rounded-md border">
+    <ul className="stagger space-y-2">
       {sorted.map((c) => (
-        <li key={c.id} className="flex gap-3 px-4 py-3">
-          <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-sm', TONE[c.status])}>{ICON[c.status]}</span>
+        <li key={c.id} className="flex gap-3 rounded-md bg-muted px-4 py-3.5">
+          <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full', TONE[c.status])}>{ICON[c.status]}</span>
           <div className="min-w-0">
             <p className={cn('text-[13px] font-medium', c.status === 'skipped' && 'text-muted-foreground')}>{c.label}</p>
             <p className="text-[12.5px] leading-5 text-muted-foreground">{c.detail}</p>
