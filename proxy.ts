@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
+import { SESSION_ONLY_COOKIE, sessionCookieOptions, supabaseFetch } from '@/lib/db/supabaseFetch'
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({
@@ -17,7 +18,9 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
+  const sessionOnly = request.cookies.get(SESSION_ONLY_COOKIE)?.value === '1'
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    global: { fetch: supabaseFetch },
     cookies: {
       getAll() {
         return request.cookies.getAll()
@@ -30,7 +33,7 @@ export async function proxy(request: NextRequest) {
           request,
         })
         cookiesToSet.forEach(({ name, value, options }) =>
-          response.cookies.set(name, value, options)
+          response.cookies.set(name, value, sessionCookieOptions(options, sessionOnly))
         )
       },
     },

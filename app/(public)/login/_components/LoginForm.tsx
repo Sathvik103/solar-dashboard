@@ -4,67 +4,58 @@ import { useActionState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { CookieNote, Field, FormMessage, PasswordField } from '@/components/auth/AuthFields'
 import { logInAction, type AuthActionState } from '@/actions/auth'
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(logInAction, undefined as AuthActionState | undefined)
   const searchParams = useSearchParams()
   const redirect = searchParams?.get('redirect') || '/dashboard'
+  const remember = state?.values?.remember ?? true
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="redirect" value={redirect} />
+      <FormMessage error={state?.errors?.general} notice={state?.notice} />
 
-      {state?.errors?.general && (
-        <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
-          {state.errors.general.join(', ')}
-        </div>
-      )}
+      <Field
+        id="email"
+        name="email"
+        type="email"
+        label="Email address"
+        autoComplete="username"
+        inputMode="email"
+        placeholder="name@example.com"
+        defaultValue={state?.values?.email}
+        required
+        disabled={isPending}
+        error={state?.errors?.email}
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email">Email address</Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          placeholder="name@example.com"
-          required
-          disabled={isPending}
+      <PasswordField autoComplete="current-password" disabled={isPending} error={state?.errors?.password} />
+
+      <label className="flex cursor-pointer items-center gap-2.5 text-[13px]">
+        <input
+          type="checkbox"
+          name="remember"
+          defaultChecked={remember}
+          key={String(remember)}
+          className="size-4 rounded accent-[var(--primary)]"
         />
-        {state?.errors?.email && (
-          <p className="text-[12px] text-destructive">{state.errors.email[0]}</p>
-        )}
-      </div>
+        Keep me signed in on this device
+      </label>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
-        </div>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          placeholder="••••••••"
-          required
-          disabled={isPending}
-        />
-        {state?.errors?.password && (
-          <p className="text-[12px] text-destructive">{state.errors.password[0]}</p>
-        )}
-      </div>
-
-      <Button type="submit" className="w-full mt-2" disabled={isPending}>
-        {isPending ? 'Signing in...' : 'Sign in'}
+      <Button type="submit" className="mt-1 w-full" disabled={isPending}>
+        {isPending ? 'Signing in…' : 'Sign in'}
       </Button>
 
       <p className="text-center text-[13px] text-muted-foreground">
-        Don&apos;t have an account?{' '}
-        <Link href="/signup" className="text-primary hover:underline font-medium">
-          Sign up
+        New here?{' '}
+        <Link href="/signup" className="font-medium text-primary hover:underline">
+          Create an account
         </Link>
       </p>
+      <CookieNote />
     </form>
   )
 }
