@@ -12,12 +12,12 @@ type FieldName = keyof NonNullable<ProfileActionState['errors']>
 
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-6 border-b py-6 first:pt-0 last:border-b-0 md:grid-cols-[240px_1fr]">
+    <section className="panel flex flex-col gap-4 px-5 py-5">
       <div>
-        <h2 className="text-sm font-semibold">{title}</h2>
-        <p className="mt-1 text-[12.5px] text-muted-foreground">{description}</p>
+        <h2 className="text-[17px] font-medium tracking-[-0.01em]">{title}</h2>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+      <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">{children}</div>
     </section>
   )
 }
@@ -58,8 +58,8 @@ export default function SolarProfileForm({ existingProfile: p }: { existingProfi
   )
 
   return (
-    <form action={formAction} className="panel">
-      <div className="px-6 pt-6">
+    <form action={formAction} className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Location" description="Used to fetch weather and climate data for your roof.">
           {field('city', 'City', { defaultValue: p?.city || 'Hyderabad', required: true })}
           {field('state', 'State', { defaultValue: p?.state || 'Telangana', required: true })}
@@ -120,10 +120,13 @@ export default function SolarProfileForm({ existingProfile: p }: { existingProfi
         </Section>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t px-6 py-4">
+      <div className="panel sticky bottom-24 z-10 flex items-center justify-between gap-4 px-5 py-3 shadow-[var(--shadow-float)] lg:bottom-4">
         <div role="status" className="text-[13px]">
           {state?.errors?.general && <span className="text-destructive">{state.errors.general.join(', ')}</span>}
           {state?.success && <span className="text-positive">Saved.</span>}
+          {!state?.errors?.general && !state?.success && (
+            <span className="hidden text-muted-foreground sm:inline">Changes apply to the Overview, Planner and forecasts.</span>
+          )}
         </div>
         <Button type="submit" disabled={pending}>
           {pending ? 'Saving' : 'Save changes'}

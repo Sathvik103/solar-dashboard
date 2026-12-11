@@ -32,10 +32,9 @@ export default async function DevicesPage() {
     >
       {devices.length === 0 ? (
         <>
-          <PipelineDiagram />
-          <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
             <AddDeviceForm defaultOpen />
-            <div className="space-y-3 text-[13px] text-muted-foreground">
+            <div className="panel space-y-3 px-5 py-5 text-[13px] text-muted-foreground">
               <p className="font-medium text-foreground">Which option fits your setup?</p>
               <p>
                 <span className="text-foreground">Modbus TCP agent.</span> Most string inverters with a LAN or Wi-Fi stick
@@ -55,6 +54,7 @@ export default async function DevicesPage() {
               </p>
             </div>
           </div>
+          <PipelineDiagram />
         </>
       ) : (
         <div className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">

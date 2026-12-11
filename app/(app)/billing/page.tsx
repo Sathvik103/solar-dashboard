@@ -67,67 +67,7 @@ export default async function BillingPage() {
         </Notice>
       )}
 
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle>Credit through the year</CardTitle>
-            <CardDescription>
-              Bars: net units each month (above zero billed, below zero banked). Line: credit balance. Faded bars are forecasts
-              {l.forecastBasis
-                ? ` from ${fmtNum(l.forecastBasis.capacityKw, 1)} kW${l.forecastBasis.calibrated ? ' calibrated to your readings' : ''} and your ${l.forecastBasis.consumption === 'bills' ? 'billing history' : 'profile consumption'}.`
-                : '.'}
-            </CardDescription>
-          </div>
-          <Legend
-            items={[
-              { label: 'Net import', color: 'var(--chart-2)' },
-              { label: 'Net export', color: 'var(--chart-4)' },
-              { label: 'Credit', color: 'var(--chart-1)', shape: 'line' },
-            ]}
-          />
-        </CardHeader>
-        <CardContent>
-          {hasRows ? (
-            <LedgerChart rows={l.rows} />
-          ) : (
-            <EmptyState title="No months yet">Check a bill below, or add a system size and consumption in Settings to forecast the year.</EmptyState>
-          )}
-        </CardContent>
-        {hasRows && (
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>Month</TableHead>
-                <TableHead className="text-right">Import</TableHead>
-                <TableHead className="text-right">Export</TableHead>
-                <TableHead className="text-right">Banked</TableHead>
-                <TableHead className="text-right">Credit used</TableHead>
-                <TableHead className="text-right">Billed units</TableHead>
-                <TableHead className="text-right">Credit after</TableHead>
-                <TableHead className="text-right">Source</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {l.rows.map((r) => (
-                <TableRow key={r.month} className={r.source === 'forecast' ? 'text-muted-foreground' : undefined}>
-                  <TableCell>{label(r.month)}</TableCell>
-                  <TableCell className="num text-right">{fmtNum(r.importKwh)}</TableCell>
-                  <TableCell className="num text-right">{fmtNum(r.exportKwh)}</TableCell>
-                  <TableCell className="num text-right">{r.bankedInKwh ? fmtNum(r.bankedInKwh) : '—'}</TableCell>
-                  <TableCell className="num text-right">{r.bankUsedKwh ? fmtNum(r.bankUsedKwh) : '—'}</TableCell>
-                  <TableCell className="num text-right">{fmtNum(r.billedUnits)}</TableCell>
-                  <TableCell className="num text-right font-medium text-foreground">{fmtNum(r.closingBankKwh)}</TableCell>
-                  <TableCell className="text-right">
-                    <Badge variant={SOURCE[r.source].variant}>{SOURCE[r.source].text}</Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Card>
-
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start">
         <Card>
           <CardHeader>
             <div>
@@ -187,6 +127,66 @@ export default async function BillingPage() {
           )}
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Credit through the year</CardTitle>
+            <CardDescription>
+              Bars: net units each month (above zero billed, below zero banked). Line: credit balance. Faded bars are forecasts
+              {l.forecastBasis
+                ? ` from ${fmtNum(l.forecastBasis.capacityKw, 1)} kW${l.forecastBasis.calibrated ? ' calibrated to your readings' : ''} and your ${l.forecastBasis.consumption === 'bills' ? 'billing history' : 'profile consumption'}.`
+                : '.'}
+            </CardDescription>
+          </div>
+          <Legend
+            items={[
+              { label: 'Net import', color: 'var(--chart-2)' },
+              { label: 'Net export', color: 'var(--chart-4)' },
+              { label: 'Credit', color: 'var(--chart-1)', shape: 'line' },
+            ]}
+          />
+        </CardHeader>
+        <CardContent>
+          {hasRows ? (
+            <LedgerChart rows={l.rows} />
+          ) : (
+            <EmptyState title="No months yet">Check a bill below, or add a system size and consumption in Settings to forecast the year.</EmptyState>
+          )}
+        </CardContent>
+        {hasRows && (
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Month</TableHead>
+                <TableHead className="text-right">Import</TableHead>
+                <TableHead className="text-right">Export</TableHead>
+                <TableHead className="text-right">Banked</TableHead>
+                <TableHead className="text-right">Credit used</TableHead>
+                <TableHead className="text-right">Billed units</TableHead>
+                <TableHead className="text-right">Credit after</TableHead>
+                <TableHead className="text-right">Source</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {l.rows.map((r) => (
+                <TableRow key={r.month} className={r.source === 'forecast' ? 'text-muted-foreground' : undefined}>
+                  <TableCell>{label(r.month)}</TableCell>
+                  <TableCell className="num text-right">{fmtNum(r.importKwh)}</TableCell>
+                  <TableCell className="num text-right">{fmtNum(r.exportKwh)}</TableCell>
+                  <TableCell className="num text-right">{r.bankedInKwh ? fmtNum(r.bankedInKwh) : '—'}</TableCell>
+                  <TableCell className="num text-right">{r.bankUsedKwh ? fmtNum(r.bankUsedKwh) : '—'}</TableCell>
+                  <TableCell className="num text-right">{fmtNum(r.billedUnits)}</TableCell>
+                  <TableCell className="num text-right font-medium text-foreground">{fmtNum(r.closingBankKwh)}</TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant={SOURCE[r.source].variant}>{SOURCE[r.source].text}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Card>
 
       <p className="text-[12px] text-muted-foreground">
         Year-end settlement rate: {NET_METERING_SETTLEMENT_SOURCE}. Bills are read by the language model and never stored as files;

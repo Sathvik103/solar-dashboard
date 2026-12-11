@@ -1,6 +1,5 @@
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from '@/components/ui/table'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { EmptyState, Page, Stat, StatGrid, fmtInr, fmtNum } from '@/components/layout/Page'
 import DataEntryPanel from '@/components/DataEntryPanel'
 import { DailyEnergyChart, Legend } from '@/components/charts/EnergyCharts'
@@ -58,7 +57,8 @@ export default async function HistoryPage() {
         />
       </StatGrid>
 
-      <Card>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start">
+        <Card>
         <CardHeader>
           <div>
             <CardTitle>Daily generation</CardTitle>
@@ -138,22 +138,21 @@ export default async function HistoryPage() {
                 <TableHead className="text-right">Units</TableHead>
                 <TableHead className="text-right">Bill</TableHead>
                 <TableHead className="text-right">Per unit</TableHead>
-                <TableHead className="text-right">Source</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {bills.map((b) => (
                 <TableRow key={b.id}>
                   <TableCell>
-                    {b.month} {b.year}
+                    <span className="block">
+                      {b.month} {b.year}
+                    </span>
+                    <span className="block text-[11.5px] text-muted-foreground">{SOURCE_LABEL[b.source] ?? b.source}</span>
                   </TableCell>
                   <TableCell className="num text-right">{fmtNum(b.consumptionKwh)} kWh</TableCell>
                   <TableCell className="num text-right">{fmtInr(b.billAmount)}</TableCell>
                   <TableCell className="num text-right text-muted-foreground">
                     {b.consumptionKwh > 0 ? `₹${fmtNum(b.billAmount / b.consumptionKwh, 2)}` : '—'}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Badge variant="outline">{SOURCE_LABEL[b.source] ?? b.source}</Badge>
                   </TableCell>
                 </TableRow>
               ))}
@@ -161,6 +160,7 @@ export default async function HistoryPage() {
           </Table>
         )}
       </Card>
+      </div>
     </Page>
   )
 }

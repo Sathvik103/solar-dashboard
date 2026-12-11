@@ -122,15 +122,17 @@ export default function KnowledgeSearchBench() {
         {error && <p className="text-[13px] text-destructive">{error}</p>}
 
         {results === null ? (
-          <div className="panel">
-            <p className="eyebrow border-b px-5 py-2.5">Try a question</p>
-            <ul className="divide-y">
+          <section aria-labelledby="try-a-question" className="space-y-2.5">
+            <h2 id="try-a-question" className="text-[13px] text-muted-foreground">
+              Try a question
+            </h2>
+            <ul className="stagger grid gap-3 sm:grid-cols-2">
               {TELANGANA_EVALUATION_QUERIES.slice(0, 6).map((q) => (
                 <li key={q.id}>
                   <button
                     type="button"
                     onClick={() => void search(q.query)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-3 text-left text-[13px] hover:bg-muted/50"
+                    className="lift panel flex h-full w-full flex-col items-start justify-between gap-3 px-4 py-3.5 text-left text-[13.5px] leading-snug"
                   >
                     {q.query}
                     <Badge variant="outline">{q.expectedOrganization}</Badge>
@@ -138,7 +140,7 @@ export default function KnowledgeSearchBench() {
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ) : results.length === 0 ? (
           <EmptyState title="No matching passages">
             Try broader wording, or remove the source filter. If nothing ever matches, the knowledge base has not been

@@ -22,7 +22,6 @@ export default async function ProfilePage() {
           .
         </>
       }
-      className="max-w-[960px]"
     >
       <SolarProfileForm existingProfile={existingProfile} />
     </Page>
