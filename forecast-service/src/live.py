@@ -29,6 +29,8 @@ from solar_position import pvgis_h_sun  # noqa: E402
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 WEATHER_MODEL = "ecmwf_ifs025"
+WEATHER_VARS = ("temperature_2m", "relative_humidity_2m", "cloud_cover", "wind_speed_10m",
+                "shortwave_radiation", "global_tilted_irradiance")
 
 
 class OutsideRegionError(ValueError):
@@ -68,8 +70,7 @@ class Forecaster:
     def fetch_weather(self, lat, lon) -> pd.DataFrame:
         params = {
             "latitude": lat, "longitude": lon,
-            "hourly": "temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,"
-                      "shortwave_radiation,global_tilted_irradiance",
+            "hourly": ",".join(WEATHER_VARS),
             "tilt": self.site["tilt"], "azimuth": self.site["azimuth"],
             "wind_speed_unit": "ms", "models": WEATHER_MODEL,
             "past_days": 4, "forecast_days": 3, "timezone": "UTC",
@@ -80,9 +81,20 @@ class Forecaster:
             h = r.json()["hourly"]
         except (requests.RequestException, KeyError, ValueError) as e:
             raise WeatherUnavailableError(f"Open-Meteo request failed: {e}") from e
-        df = pd.DataFrame(h)
-        df["time"] = pd.to_datetime(df["time"])
-        return df.set_index("time").astype(float)
+        return self.weather_frame(h)
+
+    @staticmethod
+    def weather_frame(hourly: dict) -> pd.DataFrame:
+        """Open-Meteo's `hourly` block (UTC times) as a float frame indexed by time."""
+        missing = [k for k in ("time", *WEATHER_VARS) if k not in hourly]
+        if missing:
+            raise WeatherUnavailableError(f"Weather is missing {', '.join(missing)}")
+        try:
+            df = pd.DataFrame({k: hourly[k] for k in ("time", *WEATHER_VARS)})
+            df["time"] = pd.to_datetime(df["time"])
+            return df.set_index("time").astype(float)
+        except (ValueError, TypeError) as e:
+            raise WeatherUnavailableError(f"Weather could not be read: {e}") from e
 
     def build_features(self, wx: pd.DataFrame, lat, lon, origin: pd.Timestamp):
         L, H = self.cfg["lookback"], self.cfg["horizon"]
@@ -110,7 +122,9 @@ class Forecaster:
         return past, fut
 
     @torch.no_grad()
-    def predict(self, lat, lon, now: datetime | None = None):
+    def predict(self, lat, lon, now: datetime | None = None, hourly: dict | None = None):
+        """Forecast the next 24 h. `hourly` is an Open-Meteo hourly block fetched by the caller
+        (same request as fetch_weather); without it the service fetches the weather itself."""
         dist = haversine_km(lat, lon, self.site["lat"], self.site["lon"])
         if dist > self.max_distance_km:
             raise OutsideRegionError(
@@ -118,7 +132,8 @@ class Forecaster:
                 f"{self.max_distance_km} km around its training site")
         now = now or datetime.now(timezone.utc)
         origin = pd.Timestamp(now).tz_convert("UTC").tz_localize(None).floor("h")
-        past, fut = self.build_features(self.fetch_weather(lat, lon), lat, lon, origin)
+        wx = self.weather_frame(hourly) if hourly is not None else self.fetch_weather(lat, lon)
+        past, fut = self.build_features(wx, lat, lon, origin)
 
         scale = lambda df: torch.tensor(((df - self.mu[df.columns]) / self.sd[df.columns]).to_numpy(),
                                         dtype=torch.float32)[None]
